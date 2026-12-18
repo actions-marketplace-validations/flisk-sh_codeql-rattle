@@ -1,0 +1,6 @@
+rattle_library(
+    name = "shapes",
+    proved = False,
+    unproved = ["draft"],
+    axioms = ["Prim.Axiom.lem"],
+)

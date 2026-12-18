@@ -1,0 +1,7 @@
+# rattle_library(name = "old", proved = False)
+rattle_library(
+    name = "shapes",
+    unproved = [],
+    axioms = [],
+)
+cc_library(name = "c", proved = False)

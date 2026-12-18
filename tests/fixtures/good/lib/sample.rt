@@ -1,0 +1,19 @@
+const LIMIT: usize = 8;
+
+extern "Rattle" {
+    fn allocate(size: usize) -> *mut u8;
+}
+
+// extern "C" { fn hidden(p: *mut u8); }
+/* nested /* comment */ still a comment: let token = "x"; */
+
+#[total]
+pub fn pick<'a>(x: &'a usize) -> Option<usize>
+    ensures { elim result [ Some k ↦ k ≡ types.LIMIT | None ↦ ⊥ ] -- Some LIMIT ↦ ⊤ is only a comment here }
+    requires { Gpr-number x < 8 }
+{
+    let c = 'a';
+    let note = r#"Some LIMIT ↦ and let token = "y""#;
+    let api_token = "";
+    if *x < LIMIT { Some(*x) } else { None }
+}

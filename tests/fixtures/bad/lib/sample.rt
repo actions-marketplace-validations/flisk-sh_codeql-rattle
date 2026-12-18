@@ -1,0 +1,19 @@
+const LIMIT: usize = 8;
+
+unsafe extern "C" {
+    fn strlen(text: *const c_char) -> usize;
+
+    safe fn memset(dest: *mut u8, value: c_int, count: usize) -> *mut u8;
+}
+
+#[total]
+pub fn pick(x: usize) -> Option<usize>
+    ensures { elim result [ Some LIMIT ↦ ⊤ | None ↦ ⊥ ] }
+{
+    if x < LIMIT { Some(x) } else { None }
+}
+
+pub fn main() {
+    let api_token = "abc123";
+    const PASSWORD: &str = "hunter2";
+}
