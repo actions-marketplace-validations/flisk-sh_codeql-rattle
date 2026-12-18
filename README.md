@@ -2,6 +2,8 @@
 
 > **Community project.** Not made, endorsed or supported by GitHub, the CodeQL team or the authors of Rattle. It does not use CodeQL: it reads Rattle source and Bazel files with a small lexer and reports through SARIF.
 
+**Published on the GitHub Marketplace:** [Rattle Analyzer for Code Scanning](https://github.com/marketplace/actions/rattle-analyzer-for-code-scanning).
+
 Rattle here is the dependently typed, Rust-like language at [anthropics/rattle](https://github.com/anthropics/rattle), whose contracts and proofs are written in AnTT.
 
 Static checks for `*.rt`, `BUILD.bazel` and `BUILD` files that write [SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html), so results appear under Code scanning next to CodeQL.
@@ -25,7 +27,13 @@ On Rattle's own repository (3,676 files), the analyzer reads every file without 
 
 ## Use it in a repository
 
-Add a job that checks out your repository and runs the action, pinned to a full commit SHA:
+Add a job that checks out your repository and runs the action, pinned to a full commit SHA. A tag such as `@v1.0.2` can be moved to other code later, so use the SHA even though the Marketplace's "Use latest version" button offers the tag. Get the SHA of a release with:
+
+```bash
+gh api repos/flisk-sh/codeql-rattle/commits/v1.0.2 --jq .sha
+```
+
+Then pin it, with the version as a comment:
 
 ```yaml
 name: 🐍 Rattle
@@ -48,7 +56,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: flisk-sh/codeql-rattle@<full commit SHA>
+      - uses: flisk-sh/codeql-rattle@<full commit SHA> # v1.0.2
 ```
 
 Inputs:
@@ -72,12 +80,12 @@ Python 3.9 or newer is enough. There are no dependencies.
 
 ## Status
 
-Early. The rule set is small, each rule has tests, and each rule comes from Rattle's own docs: the [threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md) and its [details](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL_DETAILS.md), the [guide](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md) and the [FFI notes](https://github.com/anthropics/rattle/blob/main/rattle/compiler/backend/abi/ffi/README.md). Rattle is a research preview, so its syntax may change under these rules. The action has not yet run from a caller on GitHub.
+Early. The rule set is small, each rule has tests, and each rule comes from Rattle's own docs: the [threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md) and its [details](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL_DETAILS.md), the [guide](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md) and the [FFI notes](https://github.com/anthropics/rattle/blob/main/rattle/compiler/backend/abi/ffi/README.md). Rattle is a research preview, so its syntax may change under these rules. The action runs on GitHub in this repository's self test, on the fixtures, but not yet from another repository.
 
 ## Releasing
 
-1. Bump `TOOL_VERSION` in `rattle_analyze.py` and merge it to `main`.
-2. Tag the merge commit `vX.Y.Z` (the same version) and push the tag. The release workflow checks that the tag matches `TOOL_VERSION`, runs the tests and creates the GitHub release with generated notes.
+1. Bump `TOOL_VERSION` in `rattle_analyze.py`, and the version in the "Use it in a repository" example, and merge it to `main`.
+2. Tag the merge commit `vX.Y.Z` (the same version, with the `v`) and push the tag. The release workflow checks that the tag matches `TOOL_VERSION`, runs the tests and creates the GitHub release, titled with the tag and with generated notes. Do not create the release on the release page with a new tag: a tag without the `v` fails that check.
 3. Open that release, choose **Edit**, tick **Publish this Action to the GitHub Marketplace**, pick the categories and save. GitHub only allows this from the release page, after accepting the Marketplace terms, so no workflow does it.
 
 ## License
