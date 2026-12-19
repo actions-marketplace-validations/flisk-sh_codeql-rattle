@@ -1,0 +1,63 @@
+# Publishes a release to the GitHub Marketplace after 🚀 Release creates it, or for a tag given by hand.
+#
+# GitHub has no API for this, so .github/scripts/publish_marketplace.py signs in to github.com in Google Chrome and
+# ticks the release page's Marketplace checkbox. The sign-in comes from the "marketplace" environment's secrets, which
+# only v* tags can read: MARKETPLACE_LOGIN, MARKETPLACE_PASSWORD and MARKETPLACE_TOTP_SECRET.
+name: 🏪 Marketplace
+
+on:
+  workflow_run:
+    workflows: ["🚀 Release"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish, such as v1.0.2
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: marketplace-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: 🏪 Publish to the Marketplace
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'v'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: marketplace
+    env:
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.workflow_run.head_branch }}
+      REPOSITORY: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.x"
+      - name: Check the tag
+        run: |
+          case "$TAG" in
+            v[0-9]*) ;;
+            *) echo "::error::Only v tags are published; got $TAG"; exit 1 ;;
+          esac
+      # Google Chrome is on the runner image; Playwright only drives it, so no browser is downloaded.
+      - name: Install Playwright
+        run: python3 -m pip install --disable-pip-version-check playwright==1.66.1
+      - name: Publish
+        env:
+          MARKETPLACE_LOGIN: ${{ secrets.MARKETPLACE_LOGIN }}
+          MARKETPLACE_PASSWORD: ${{ secrets.MARKETPLACE_PASSWORD }}
+          MARKETPLACE_TOTP_SECRET: ${{ secrets.MARKETPLACE_TOTP_SECRET }}
+        run: xvfb-run --auto-servernum python3 .github/scripts/publish_marketplace.py
+      - name: Keep the failure screenshot
+        if: failure() && hashFiles('marketplace-failure.png') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: marketplace-failure
+          path: marketplace-failure.png
+          retention-days: 3

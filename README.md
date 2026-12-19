@@ -86,7 +86,7 @@ Early. The rule set is small, each rule has tests, and each rule comes from Ratt
 
 1. Bump `TOOL_VERSION` in `rattle_analyze.py`, and the version in the "Use it in a repository" example, and merge it to `main`.
 2. Tag the merge commit `vX.Y.Z` (the same version, with the `v`) and push the tag. The release workflow checks that the tag matches `TOOL_VERSION`, runs the tests and creates the GitHub release, titled with the tag and with generated notes. Do not create the release on the release page with a new tag: a tag without the `v` fails that check.
-3. Open that release, choose **Edit**, tick **Publish this Action to the GitHub Marketplace**, pick the categories and save. GitHub only allows this from the release page, after accepting the Marketplace terms, so no workflow does it.
+3. 🏪 Marketplace then publishes the release to the GitHub Marketplace. GitHub has no API for that, only a checkbox on the release page, so the workflow signs in to github.com in Google Chrome and ticks it. It reads `MARKETPLACE_LOGIN`, `MARKETPLACE_PASSWORD` and `MARKETPLACE_TOTP_SECRET` (the authenticator-app setup key of an account with two-factor authentication) from the `marketplace` environment, which only `main` can use. To publish an older release, run 🏪 Marketplace by hand with its tag.
 
 ## License
 
