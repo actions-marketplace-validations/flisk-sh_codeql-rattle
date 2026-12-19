@@ -20,14 +20,14 @@ class TotpTests(unittest.TestCase):
         shown = "gezd gnbv gy3t qojq gezd gnbv gy3t qojq"
         self.assertEqual(pm.totp(shown, now=59), "287082")
 
-    def test_missing_secrets_fail_without_a_browser(self):
+    def test_missing_secrets_warn_without_a_browser(self):
         env = {"REPOSITORY": "flisk-sh/codeql-rattle", "TAG": "v0.0.0-test"}
         original_check = pm.on_marketplace
         pm.on_marketplace = lambda repository, tag: False
         try:
             saved = {k: os.environ.pop(k, None) for k in ("MARKETPLACE_LOGIN", "MARKETPLACE_PASSWORD", "MARKETPLACE_TOTP_SECRET")}
             os.environ.update(env)
-            self.assertEqual(pm.main(), 1)
+            self.assertEqual(pm.main(), 0)
         finally:
             pm.on_marketplace = original_check
             for k in env:

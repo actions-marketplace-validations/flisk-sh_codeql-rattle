@@ -89,8 +89,12 @@ def main():
     password = os.environ.get("MARKETPLACE_PASSWORD", "")
     totp_secret = os.environ.get("MARKETPLACE_TOTP_SECRET", "")
     if not (login and password and totp_secret):
-        print("::error::Set MARKETPLACE_LOGIN, MARKETPLACE_PASSWORD and MARKETPLACE_TOTP_SECRET in the marketplace environment.")
-        return 1
+        # Not set up yet: warn on the run instead of failing the release.
+        print(
+            f"::warning::{tag} was not published to the Marketplace: the marketplace environment has no "
+            "MARKETPLACE_LOGIN, MARKETPLACE_PASSWORD and MARKETPLACE_TOTP_SECRET."
+        )
+        return 0
 
     from playwright.sync_api import sync_playwright
 
