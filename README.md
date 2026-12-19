@@ -27,13 +27,13 @@ On Rattle's own repository (3,676 files), the analyzer reads every file without 
 
 ## Use it in a repository
 
-Add a job that checks out your repository and runs the action, pinned to a full commit SHA. A tag such as `@v1.0.2` can be moved to other code later, so use the SHA even though the Marketplace's "Use latest version" button offers the tag. Get the SHA of a release with:
+Add a job that checks out your repository and runs the action, pinned to a full commit SHA. A tag can be moved to other code later, so use the SHA even though the Marketplace's "Use latest version" button offers the tag. Get the SHA of the latest release with:
 
 ```bash
-gh api repos/flisk-sh/codeql-rattle/commits/v1.0.2 --jq .sha
+gh api "repos/flisk-sh/codeql-rattle/commits/$(gh release view -R flisk-sh/codeql-rattle --json tagName --jq .tagName)" --jq .sha
 ```
 
-Then pin it, with the version as a comment:
+Then pin it, with that release's tag as a comment:
 
 ```yaml
 name: 🐍 Rattle
@@ -56,7 +56,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: flisk-sh/codeql-rattle@<full commit SHA> # v1.0.2
+      - uses: flisk-sh/codeql-rattle@<full commit SHA> # vX.Y.Z
 ```
 
 Inputs:
@@ -84,9 +84,7 @@ Early. The rule set is small, each rule has tests, and each rule comes from Ratt
 
 ## Releasing
 
-1. Bump `TOOL_VERSION` in `rattle_analyze.py`, and the version in the "Use it in a repository" example, and merge it to `main`.
-2. Tag the merge commit `vX.Y.Z` (the same version, with the `v`) and push the tag. The release workflow checks that the tag matches `TOOL_VERSION`, runs the tests and creates the GitHub release, titled with the tag and with generated notes. Do not create the release on the release page with a new tag: a tag without the `v` fails that check.
-3. Nothing else. The action is already listed on the GitHub Marketplace, and the listing follows the latest release, so the new version appears there by itself. (The Marketplace label on the release page stays on 1.0.1, the release that first listed the action.)
+Releases are automatic. When a merge to `main` changes `rattle_analyze.py` or `action.yml`, 🚀 Release picks the next version from the conventional commits since the last tag (`fix` is a patch, `feat` a minor), writes it into `TOOL_VERSION` in a commit that only the new tag points at, runs the tests, and creates the tag and GitHub release. The Marketplace listing follows the latest release by itself. To choose a bigger version, raise `TOOL_VERSION` on `main`.
 
 ## License
 
