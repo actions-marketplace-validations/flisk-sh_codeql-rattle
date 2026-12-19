@@ -47,7 +47,8 @@ jobs:
           esac
       # Google Chrome is on the runner image; Playwright only drives it, so no browser is downloaded.
       - name: Install Playwright
-        run: python3 -m pip install --disable-pip-version-check playwright==1.66.1
+        run: |
+          python3 -m pip install --disable-pip-version-check --only-binary :all: playwright==1.66.1
       - name: Publish
         env:
           MARKETPLACE_LOGIN: ${{ secrets.MARKETPLACE_LOGIN }}

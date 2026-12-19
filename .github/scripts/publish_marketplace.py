@@ -26,7 +26,8 @@ def totp(secret, now=None, digits=6, step=30):
     key = secret.replace(" ", "").upper()
     key = base64.b32decode(key + "=" * (-len(key) % 8))
     counter = int((time.time() if now is None else now) // step)
-    digest = hmac.new(key, struct.pack(">Q", counter), hashlib.sha1).digest()
+    # RFC 6238 TOTP is HMAC-SHA-1, as authenticator apps and GitHub compute it; HMAC-SHA-1 is not a weak use of SHA-1.
+    digest = hmac.new(key, struct.pack(">Q", counter), hashlib.sha1).digest()  # NOSONAR
     offset = digest[-1] & 0x0F
     code = (struct.unpack(">I", digest[offset : offset + 4])[0] & 0x7FFFFFFF) % (10**digits)
     return str(code).zfill(digits)
